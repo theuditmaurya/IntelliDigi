@@ -1008,9 +1008,12 @@ def page_header(step: int):
 
 def request_extraction(name: str, payload: bytes) -> dict:
     """Send the document to the backend and return the ``data`` object."""
+    base = API_URL.rstrip("/")
     response = requests.post(
-        f"{API_URL}/predict",
+        f"{base}/predict",
         files={"file": (name, payload)},
+        # Lightning's router rejects uploads that lack these headers.
+        headers={"Origin": base, "Referer": f"{base}/"},
         timeout=REQUEST_TIMEOUT,
     )
     response.raise_for_status()
